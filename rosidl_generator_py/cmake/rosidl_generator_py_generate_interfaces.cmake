@@ -197,6 +197,16 @@ foreach(_typesupport_impl ${_typesupport_impls})
   python3_add_library(${_target_name} MODULE
     ${_generated_extension_${_typesupport_impl}_files}
   )
+  # The generated extension sources are many small translation units, and the
+  # cost of a compile step is largely fixed: on Windows it is about 117 ms
+  # before the compiler does any work, and an sccache hit costs the same as
+  # compiling a small file outright.  Override with
+  # -DROSIDL_GENERATED_UNITY_BUILD=OFF.
+  if(NOT DEFINED ROSIDL_GENERATED_UNITY_BUILD)
+    set(ROSIDL_GENERATED_UNITY_BUILD ON)
+  endif()
+  set_target_properties(${_target_name}
+    PROPERTIES UNITY_BUILD ${ROSIDL_GENERATED_UNITY_BUILD})
   add_dependencies(
     ${_target_name}
     ${rosidl_generate_interfaces_TARGET}${_target_suffix}
